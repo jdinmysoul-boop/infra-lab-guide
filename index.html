@@ -667,9 +667,12 @@ nginx: configuration file /etc/nginx/nginx.conf test failed</code></pre></div>
 <div class="step-head"><span class="no">Step 12</span><h3>Kiro 설치 (설치만)</h3><label><input type="checkbox" data-done="s12">완료</label></div>
 <div class="cmd"><pre><code>curl -fsSL https://cli.kiro.dev/install | bash</code></pre></div>
 <div class="why"><b>명령 풀이</b><p>Node.js를 설치할 때처럼 Kiro 설치 스크립트를 curl로 받아 bash로 실행합니다.</p></div>
+<p>설치가 끝나면 아래 한 줄을 실행합니다.</p>
+<div class="cmd"><pre><code>export PATH="$HOME/.local/bin:$PATH"</code></pre></div>
+<div class="why"><b>명령 풀이</b><p>Kiro는 <code class="i">~/.local/bin</code> 폴더에 설치됩니다. 지금 열려 있는 창은 이 폴더를 아직 명령 찾는 위치(<code class="i">PATH</code>)로 알지 못해서, 이 줄을 실행하지 않으면 <code class="i">kiro-cli: command not found</code>가 나옵니다. 설치 프로그램이 같은 설정을 <code class="i">~/.bashrc</code>에도 저장해 두므로 다음 접속부터는 실행하지 않아도 됩니다.</p></div>
 <div class="cmd"><pre><code>kiro-cli --version</code></pre></div>
 <div class="cmd"><pre><code>kiro-cli diagnostic</code></pre></div>
-<p>버전 번호가 나오면 설치 완료입니다. <code class="i">diagnostic</code>은 설치 상태와 시스템 정보를 보여 줍니다. 명령을 찾을 수 없다고 나오면 <code class="i">exit</code>로 서버에서 나갔다가 Step 1처럼 다시 접속한 뒤 실행하세요. 로그인은 2일차 6교시에 함께 합니다.</p>
+<p>버전 번호가 나오면 설치 완료입니다. <code class="i">diagnostic</code>은 설치 상태와 시스템 정보를 보여 줍니다. 그래도 명령을 찾을 수 없다고 나오면 <code class="i">exit</code>로 서버에서 나갔다가 Step 1처럼 다시 접속한 뒤 실행하세요. 로그인은 2일차 6교시에 함께 합니다.</p>
 </section>
 
 <section class="step" id="s13">
@@ -905,7 +908,7 @@ wget https://github.com/jdinmysoul-boop/quotation-lab/releases/download/v1.0.0/c
 <tr><td>화면은 뜨는데 저장이 안 됨</td><td><code class="i">.env</code> 비밀번호, <code class="i">sudo journalctl -u quotation-lab -n 50</code></td></tr>
 <tr><td>서비스가 <code class="i">failed</code></td><td><code class="i">sudo journalctl -u quotation-lab -n 50</code>, 서비스 파일 경로 오타, <code class="i">cat</code>으로 첫 줄과 마지막 줄 확인</td></tr>
 <tr><td><code class="i">nginx -t</code> 오류</td><td>오류 끝의 줄 번호에서 세미콜론, 괄호 확인</td></tr>
-<tr><td><code class="i">kiro-cli</code>를 찾을 수 없음</td><td><code class="i">exit</code> 후 다시 접속, <code class="i">kiro-cli diagnostic</code></td></tr>
+<tr><td><code class="i">kiro-cli</code>를 찾을 수 없음</td><td><code class="i">export PATH="$HOME/.local/bin:$PATH"</code> 실행 후 다시, 안 되면 <code class="i">exit</code> 후 다시 접속 (Step 12)</td></tr>
 <tr><td>PING 응답 없음</td><td>정상. 보안그룹이 ICMP를 막고 있음</td></tr>
 </table>
 
