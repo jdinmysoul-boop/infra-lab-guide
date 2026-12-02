@@ -832,7 +832,20 @@ sudo systemctl status quotation-lab</code></pre></div>
 <div class="step-head"><span class="no">Step 17-8</span><h3>시나리오 B 조치: 백업으로 되돌리기</h3><label><input type="checkbox" data-done="s17-8">완료</label></div>
 <div class="cmd"><pre><code>cp ~/quotation-lab/.env.backup ~/quotation-lab/.env
 sudo systemctl restart quotation-lab</code></pre></div>
-<p>앱은 시작할 때 <code class="i">.env</code>를 읽으므로 <b>재시작을 빼먹지 않습니다</b>. 백업을 깜빡했다면 <code class="i">nano ~/quotation-lab/.env</code>로 원래 비밀번호를 직접 넣고 재시작합니다. 비밀번호가 기억나지 않으면 도움을 요청합니다.</p>
+<p>앱은 시작할 때 <code class="i">.env</code>를 읽으므로 <b>재시작을 빼먹지 않습니다</b>.</p>
+<div class="box"><b class="t">백업을 깜빡했다면</b>
+<p><b>1. 원래 비밀번호를 메모해 두었을 때</b>: Step 4-3에서 메모한 비밀번호를 <code class="i">.env</code>의 <code class="i">PGPASSWORD=</code> 뒤에 다시 넣고 재시작합니다.</p>
+<div class="cmd"><pre><code>nano ~/quotation-lab/.env</code></pre></div>
+<div class="cmd"><pre><code>sudo systemctl restart quotation-lab</code></pre></div>
+<p><b>2. 메모가 없을 때</b>: 1일차에 psql에서 직접 입력한 <code class="i">CREATE USER</code> 명령이 기록 파일에 남아 있습니다.</p>
+<div class="cmd"><pre><code>sudo grep -i "create user" /var/lib/postgresql/.psql_history</code></pre></div>
+<div class="why"><b>명령 풀이</b><p>psql은 입력한 명령을 <code class="i">.psql_history</code> 파일에 저장합니다. <code class="i">grep -i</code>로 그중 <code class="i">create user</code>가 들어간 줄만 찾으면 처음 정한 비밀번호가 보입니다. 명령에 비밀번호를 그대로 넣으면 이렇게 기록에 남기 때문에, 실무에서는 비밀번호를 명령에 직접 쓰지 않습니다.</p></div>
+<p>찾은 비밀번호를 1번처럼 <code class="i">.env</code>에 넣고 재시작합니다. 이 화면은 캡처하지 않습니다.</p>
+<p><b>3. 기록에서도 찾지 못했을 때</b>: DB 관리자 계정으로 앱 계정의 비밀번호를 새로 정합니다. 옛 비밀번호를 몰라도 바꿀 수 있습니다.</p>
+<div class="cmd"><pre><code>sudo -u postgres psql -c "ALTER USER quotation_app WITH PASSWORD '<span class="ph">새_비밀번호</span>';"</code></pre></div>
+<div class="why"><b>명령 풀이</b><p><code class="i">ALTER USER</code>는 DB 계정의 설정을 바꾸는 SQL입니다. 여기서는 quotation_app의 비밀번호를 새 값으로 바꿉니다. <code class="i">ALTER ROLE</code>이 나오면 성공입니다.</p></div>
+<p>이어서 <code class="i">.env</code>의 <code class="i">PGPASSWORD=</code> 뒤에도 <b>같은 새 비밀번호</b>를 넣고 재시작한 뒤, 브라우저에서 견적서를 저장해 확인합니다.</p>
+<p class="osnote">6교시에는 <code class="i">ALTER USER</code>가 과한 조치라고 했습니다. 백업이 있으면 <code class="i">.env</code> 한 줄만 되돌리면 되기 때문입니다. 백업도 원래 값도 없을 때는 이 방법이 맞습니다. 실무에서 DB 비밀번호를 바꾸면 같은 계정을 쓰는 다른 앱의 설정도 모두 바꿔야 하므로, 변경 기록을 남기고 관련 담당자에게 알립니다.</p></div>
 <h4>정상화 확인 세 가지</h4>
 <ol>
   <li><b>서비스 상태</b>: <code class="i">sudo systemctl status quotation-lab</code>이 active (B는 장애 중에도 active였으니 이것만으로는 부족)</li>
