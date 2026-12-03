@@ -344,6 +344,21 @@ icacls .\quotation-key.pem /grant:r "$($env:USERNAME):(R)"</code></pre></div>
 <div class="why"><b>명령 풀이</b><p><code class="i">icacls</code>는 Windows에서 파일 권한을 바꾸는 명령입니다. 첫 줄은 폴더에서 물려받은 권한을 끊고, 둘째 줄은 지금 로그인한 사용자에게만 읽기 권한을 줍니다. Mac의 <code class="i">chmod 400</code>과 같은 일을 합니다.</p></div>
 <p class="osnote"><code class="i">ssh</code>를 인식하지 못한다고 나오면: 설정 → 앱 → 선택적 기능 → <b>OpenSSH 클라이언트</b> 추가</p>
 </div>
+<div class="box key"><b class="t">키 페어를 새 이름으로 다시 만들었다면 (예: quotation-key2.pem)</b>
+<p>새로 내려받은 키 파일도 권한부터 바꿔야 접속됩니다. 권한을 바꾸지 않으면 <code class="i">UNPROTECTED PRIVATE KEY FILE</code>, <code class="i">bad permissions</code>가 나오고 접속이 거부됩니다. 아래 명령의 파일 이름을 새 키 이름으로 바꿔 실행합니다.</p>
+<div class="os win">
+<div class="cmd tagged"><span class="tag">Windows PowerShell</span><pre><code>cd $HOME\Downloads
+icacls .\<span class="ph">quotation-key2</span>.pem /inheritance:r
+icacls .\<span class="ph">quotation-key2</span>.pem /grant:r "$($env:USERNAME):(R)"
+ssh -i .\<span class="ph">quotation-key2</span>.pem ubuntu@<span class="ip">퍼블릭IP</span></code></pre></div>
+<p>두 icacls 줄에서 각각 <code class="i">1 파일을 처리했으며 0 파일은 처리하지 못했습니다</code>가 나오면 권한이 바뀐 것입니다.</p>
+</div>
+<div class="os mac">
+<div class="cmd tagged"><span class="tag">Mac 터미널</span><pre><code>cd ~/Downloads
+chmod 400 <span class="ph">quotation-key2</span>.pem
+ssh -i <span class="ph">quotation-key2</span>.pem ubuntu@<span class="ip">퍼블릭IP</span></code></pre></div>
+</div>
+<p class="osnote">새 창을 열면 홈 폴더에서 시작하므로, 먼저 다운로드 폴더로 이동해야 키 파일을 찾습니다. <code class="i">No such file or directory</code>가 나오면 <code class="i">cd</code> 줄을 빠뜨린 것입니다.</p></div>
 <div class="box"><b class="t">노트북 SSH를 쓸 수 없을 때: 브라우저로 접속하기</b>
 <p>OpenSSH를 설치할 수 없거나 테더링으로도 22번 포트가 막힐 때 쓰는 대안입니다. AWS 콘솔이 서버에 대신 접속해 주므로 키 파일이 필요 없고, 강의장 네트워크의 22번 차단과도 상관없습니다.</p>
 <ol>
@@ -906,7 +921,8 @@ wget https://github.com/jdinmysoul-boop/quotation-lab/releases/download/v1.0.0/c
 <table>
 <tr><th>증상</th><th>먼저 볼 곳</th></tr>
 <tr><td>AWS 콘솔 로그인에 IAM user sign in 화면이 나옴</td><td>입력하지 않고 aws.amazon.com 프로필 아이콘으로 로그인 → 프로젝트 → AWS Console (Step 0)</td></tr>
-<tr><td>키 페어를 만들 때 이름이 이미 있다고 나옴</td><td>다운로드 폴더에 예전 <code class="i">quotation-key.pem</code>이 있으면 목록에서 기존 키 페어를 골라 그대로 사용. 파일이 없으면 <code class="i">quotation-key2</code>처럼 새 이름으로 만들고, 접속 명령의 파일 이름도 같이 바꿈 (Step 0-4)</td></tr>
+<tr><td>키 페어를 만들 때 이름이 이미 있다고 나옴</td><td>다운로드 폴더에 예전 <code class="i">quotation-key.pem</code>이 있으면 목록에서 기존 키 페어를 골라 그대로 사용. 파일이 없으면 <code class="i">quotation-key2</code>처럼 새 이름으로 만들고, 권한 명령과 접속 명령의 파일 이름도 같이 바꿈 (Step 0-4, Step 1의 새 이름 키 상자)</td></tr>
+<tr><td><code class="i">Identity file ... not accessible: No such file or directory</code></td><td>키 파일이 있는 다운로드 폴더가 아님. <code class="i">cd</code>로 다운로드 폴더에 이동한 뒤 다시 접속 (Step 1)</td></tr>
 <tr><td>SSH 접속이 안 됨</td><td>보안그룹 22번, 퍼블릭 IP 오타, 사용자 이름 <code class="i">ubuntu</code>, 키 파일 권한 (Step 1)</td></tr>
 <tr><td>SSH가 <code class="i">Connection timed out</code>, 설정은 모두 맞음</td><td>강의장 Wi-Fi의 22번 포트 차단 가능성 → 휴대폰 테더링, 안 되면 브라우저 접속(EC2 Instance Connect, Step 1)</td></tr>
 <tr><td><code class="i">command not found</code> (systemctl 등)</td><td>프롬프트가 <code class="i">ubuntu@ip-...</code>인지 확인, 접속이 끊겼다면 다시 접속</td></tr>
